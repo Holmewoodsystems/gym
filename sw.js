@@ -1,7 +1,7 @@
 // sw.js -- service worker: cache all static assets, serve cache-first.
 // Bump CACHE_VERSION whenever any cached asset changes.
 
-const CACHE_VERSION = 'gym-v21';
+const CACHE_VERSION = 'gym-v22';
 
 // Relative paths so the app works at the site root *or* a subpath.
 const ASSETS = [
@@ -23,6 +23,8 @@ const ASSETS = [
   './js/rest-timer.js',
   './js/photos-db.js',
   './js/apple-import.js',
+  './js/gamify.js',
+  './js/confetti.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
