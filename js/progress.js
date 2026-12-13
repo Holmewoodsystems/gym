@@ -14,6 +14,7 @@ import {
   repPRs,
 } from './storage.js';
 import { $, esc, formatDate, volume, trim, todayISO, toast } from './utils.js';
+import { getProgressExtras } from './gamify.js';
 
 // View state persists across re-renders within a session.
 let mode = 'lift'; // 'lift' | 'category'
@@ -67,6 +68,8 @@ export function renderProgress() {
     ${statsHtml(series, unit)}
     ${chart(series, metricLabel)}
     ${mode === 'lift' ? repPrTable(selLift, unit) : ''}
+
+    ${gamifySections(unit)}
 
     <details class="ai-settings">
       <summary>Manage exercises</summary>
@@ -280,6 +283,47 @@ function selectorHtml(m, lifts, cats) {
         ${opts.map((o) => `<option value="${esc(o)}" ${o === sel ? 'selected' : ''}>${esc(o)}</option>`).join('')}
       </select>
     </label>
+  `;
+}
+
+function gamifySections(unit) {
+  const { achievements, trophies } = getProgressExtras();
+  const unlocked = achievements.filter((a) => a.unlocked).length;
+
+  const trophyHtml = trophies.length
+    ? `<div class="trophy-grid">${trophies
+        .map(
+          (t) => `
+          <div class="trophy">
+            <span class="trophy-lift">${esc(t.name)}</span>
+            <span class="trophy-e1rm num">${trim(t.e1rm)} ${unit}</span>
+            <span class="trophy-sub dim">${trim(t.weight)}${unit}×${t.reps} · est. 1RM</span>
+          </div>`
+        )
+        .join('')}</div>`
+    : `<p class="empty">Log some lifts to fill your trophy case.</p>`;
+
+  const achHtml = `<div class="ach-grid">${achievements
+    .map((a) => {
+      const bar =
+        a.numeric && !a.unlocked
+          ? `<div class="ach-bar"><span style="width:${Math.round(a.pct * 100)}%"></span></div>`
+          : '';
+      return `
+        <div class="ach ${a.unlocked ? 'is-unlocked' : 'is-locked'}">
+          <span class="ach-icon">${a.icon}</span>
+          <span class="ach-name">${esc(a.name)}</span>
+          <span class="ach-desc dim">${esc(a.desc)}</span>
+          ${bar}
+        </div>`;
+    })
+    .join('')}</div>`;
+
+  return `
+    <h2 class="section-title">Trophy case</h2>
+    ${trophyHtml}
+    <h2 class="section-title">Achievements <span class="dim" style="font-weight:400">${unlocked}/${achievements.length}</span></h2>
+    ${achHtml}
   `;
 }
 

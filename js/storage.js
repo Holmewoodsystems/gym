@@ -22,6 +22,7 @@ function seed() {
     unit: 'kg',
     bodyUnit: 'st',
     restDefaultSec: 90,
+    weeklyTarget: 4,
     weightLog: [], // [{ id, date, kg }]
     measurements: [], // [{ id, date, type, value }] (value in cm)
     userTemplates: [], // [{ id, name, exercises: [{ name }] }]
@@ -46,6 +47,7 @@ function read() {
   cache.goal = { ...base.goal, ...(cache.goal || {}) };
   cache.bodyUnit = cache.bodyUnit || base.bodyUnit;
   cache.restDefaultSec = cache.restDefaultSec || base.restDefaultSec;
+  cache.weeklyTarget = cache.weeklyTarget || base.weeklyTarget;
   cache.weightLog = cache.weightLog || [];
   cache.measurements = cache.measurements || [];
   cache.userTemplates = cache.userTemplates || [];
@@ -86,6 +88,17 @@ export function setRestDefault(sec) {
   const data = read();
   const n = Number(sec);
   if (Number.isFinite(n) && n > 0) data.restDefaultSec = Math.round(n);
+  write(data);
+}
+
+export function getWeeklyTarget() {
+  return read().weeklyTarget || 4;
+}
+
+export function setWeeklyTarget(n) {
+  const data = read();
+  const v = Math.round(Number(n));
+  if (Number.isFinite(v) && v >= 1 && v <= 14) data.weeklyTarget = v;
   write(data);
 }
 

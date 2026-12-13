@@ -22,6 +22,7 @@ import {
 } from './storage.js';
 import { $, esc, volume, trim, toast, todayISO, formatDate } from './utils.js';
 import { startRest } from './rest-timer.js';
+import { burst } from './confetti.js';
 
 let nav;
 let currentId = null;
@@ -236,7 +237,7 @@ function wire(root, w, unit) {
       const prevBest = repPRs(exName)[reps] || 0;
       addSet(id, exId, { weight, reps, rpe: rpeRaw === '' ? null : Number(rpeRaw) });
       startRest(); // begin the rest countdown
-      if (weight > 0 && weight > prevBest) toast(`🎉 New ${reps}-rep PR: ${trim(weight)} ${unit}`);
+      if (weight > 0 && weight > prevBest) { toast(`🎉 New ${reps}-rep PR: ${trim(weight)} ${unit}`); burst(); }
     }
   });
 }

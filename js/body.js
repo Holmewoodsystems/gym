@@ -14,6 +14,8 @@ import {
   getMeasurementTypes,
   addMeasurement,
   deleteMeasurement,
+  getWeeklyTarget,
+  setWeeklyTarget,
 } from './storage.js';
 import { getLiftsWithData, liftE1rmTrend } from './progress.js';
 import { addPhoto, getAllPhotos, deletePhoto, downscaleImage } from './photos-db.js';
@@ -73,6 +75,10 @@ export function renderBody() {
         <span class="field-label">Target date</span>
         <input id="goal-date" type="date" value="${esc(goal.targetDate || '')}" />
       </label>
+      <label class="field">
+        <span class="field-label">Weekly session target</span>
+        <input id="goal-weekly" class="num" inputmode="numeric" value="${getWeeklyTarget()}" placeholder="4" />
+      </label>
       <div class="field">
         <span class="field-label">Bodyweight unit</span>
         <div class="seg">
@@ -120,6 +126,8 @@ function wire(root, unit) {
   root.querySelector('#goal-date').addEventListener('change', (e) => {
     setGoal({ targetDate: e.target.value || null });
   });
+  const wk = root.querySelector('#goal-weekly');
+  if (wk) wk.addEventListener('change', (e) => setWeeklyTarget(e.target.value));
   for (const btn of root.querySelectorAll('[data-unit]')) {
     btn.addEventListener('click', () => setBodyUnit(btn.dataset.unit));
   }

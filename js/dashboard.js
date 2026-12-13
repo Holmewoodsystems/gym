@@ -10,6 +10,7 @@ import {
 } from './storage.js';
 import { $, esc, formatDate, volume, trim, fromKg, fmtWeight, daysUntil } from './utils.js';
 import { openWorkout } from './log.js';
+import { getGameState } from './gamify.js';
 
 let nav;
 
@@ -45,6 +46,8 @@ export function renderDashboard() {
       <h1>Gym</h1>
       <span class="dash-month">${new Date().toLocaleDateString(undefined, { weekday: 'long' })}</span>
     </header>
+
+    ${gamifyStrip()}
 
     ${deadlineBanner()}
 
@@ -99,6 +102,39 @@ export function renderDashboard() {
     openWorkout(li.dataset.id);
     nav('log');
   });
+}
+
+// Level + XP bar, current streak, and a weekly session-target ring.
+function gamifyStrip() {
+  const g = getGameState();
+  const pct = Math.round(g.level.pct * 100);
+  const wk = g.week;
+  const wpct = Math.min(1, wk.target ? wk.count / wk.target : 0);
+  const R = 20;
+  const C = 2 * Math.PI * R;
+  const dash = `${(wpct * C).toFixed(1)} ${C.toFixed(1)}`;
+  return `
+    <div class="gamify-strip">
+      <div class="g-level">
+        <div class="g-level-top">
+          <span class="g-badge">Lv ${g.level.level}</span>
+          <span class="g-xp dim">${g.level.into} / ${g.level.span} XP</span>
+        </div>
+        <div class="g-xp-bar"><span style="width:${pct}%"></span></div>
+      </div>
+      <div class="g-streak">
+        <span class="g-streak-num num">${g.streak}</span>
+        <span class="g-streak-lbl">🔥 day${g.streak === 1 ? '' : 's'}</span>
+      </div>
+      <div class="g-ring" aria-label="Weekly sessions ${wk.count} of ${wk.target}">
+        <svg viewBox="0 0 48 48">
+          <circle class="g-ring-bg" cx="24" cy="24" r="${R}" />
+          <circle class="g-ring-fg" cx="24" cy="24" r="${R}" stroke-dasharray="${dash}" transform="rotate(-90 24 24)" />
+        </svg>
+        <span class="g-ring-label">${wk.count}/${wk.target}</span>
+      </div>
+    </div>
+  `;
 }
 
 // Compact, glanceable countdown to the October target. Tap → Body tab.
